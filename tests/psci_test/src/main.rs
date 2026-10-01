@@ -12,7 +12,7 @@
 use aarch64_rt::{ExceptionHandlers, RegisterStateRef, entry, exception_handlers};
 use arm_pl011_uart::Uart;
 use arm_psci::PowerState;
-use arm_sysregs::read_cntfrq_el0;
+use arm_sysregs::el0::accessors::read_cntfrq_el0;
 use core::fmt::Write;
 use core::panic::PanicInfo;
 use core::ptr::NonNull;
@@ -20,7 +20,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use percore::exception_free;
 use smccc::psci::SuspendMode;
 use smccc::{Hvc, psci};
-use spin::Lazy;
+use spin::LazyLock;
 use spin::mutex::SpinMutex;
 
 mod gic_helper;
@@ -30,7 +30,7 @@ const UART_BASE: usize = 0x0900_0000;
 
 const CORE_COUNT: usize = 4;
 
-static UART: Lazy<SpinMutex<Uart>> = Lazy::new(create_uart);
+static UART: LazyLock<SpinMutex<Uart>> = LazyLock::new(create_uart);
 static IRQ_RECEIVED: AtomicBool = AtomicBool::new(false);
 
 exception_handlers!(Exceptions);

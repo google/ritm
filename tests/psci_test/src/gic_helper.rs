@@ -10,12 +10,12 @@ use crate::{CORE_COUNT, timer_helper};
 use arm_gic::gicv3::{GicCpuInterface, GicV3, Group, HIGHEST_NS_PRIORITY};
 use arm_gic::{IntId, InterruptGroup, Trigger};
 use core::ptr::NonNull;
-use spin::Lazy;
+use spin::LazyLock;
 use spin::mutex::SpinMutex;
 
 const GICD_BASE: usize = 0x0800_0000;
 const GICR_BASE: usize = 0x080a_0000;
-static GIC: Lazy<SpinMutex<GicV3>> = Lazy::new(create_gic);
+static GIC: LazyLock<SpinMutex<GicV3>> = LazyLock::new(create_gic);
 
 fn create_gic() -> SpinMutex<GicV3<'static>> {
     let mut gic = unsafe {
@@ -23,8 +23,8 @@ fn create_gic() -> SpinMutex<GicV3<'static>> {
             arm_gic::UniqueMmioPointer::new(NonNull::new(GICD_BASE as *mut _).unwrap()),
             NonNull::new(GICR_BASE as *mut _).unwrap(),
             CORE_COUNT,
-            false,
         )
+        .expect("Failed to create GicV3")
     };
 
     gic.distributor().enable_group1_non_secure(true);

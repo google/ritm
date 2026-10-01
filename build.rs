@@ -146,18 +146,15 @@ fn payload_config(address: u64) -> Option<PayloadConfig> {
 }
 
 fn linker_script(image_address: u64, payload: Option<&PayloadConfig>) -> String {
-    let payload_memory = payload
-        .map(|payload| {
-            format!(
-                "	payload (rwx) : ORIGIN = {:#x}, LENGTH = {}M\n",
-                payload.address,
-                PAYLOAD_SIZE_LIMIT / 1024 / 1024
-            )
-        })
-        .unwrap_or_default();
-    let payload_sections = payload
-        .map(|_| {
-            "
+    let payload_memory = payload.map_or_default(|payload| {
+        format!(
+            "	payload (rwx) : ORIGIN = {:#x}, LENGTH = {}M\n",
+            payload.address,
+            PAYLOAD_SIZE_LIMIT / 1024 / 1024
+        )
+    });
+    let payload_sections = payload.map_or_default(|_| {
+        "
 SECTIONS {
 	.payload :
 	{
@@ -166,8 +163,7 @@ SECTIONS {
 	} > payload
 } INSERT AFTER .text;
 "
-        })
-        .unwrap_or_default();
+    });
 
     format!(
         "RITM_IMAGE_ADDRESS = {image_address:#x};
