@@ -29,21 +29,21 @@ checksum = "84372c6068152f635a04870779f0fa0d1b0273dd09dbe1c6747688693d061f06"
 dependencies = [
  "arm-sysregs 0.2.9",
  "bitflags",
- "safe-mmio",
+ "safe-mmio 0.3.1",
  "thiserror",
  "zerocopy",
 ]
 
 [[package]]
 name = "arm-pl011-uart"
-version = "0.5.1"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da0601ab96b18e55589d286dc635d1aac547e266aeaf3393813bb37c79318a71"
+checksum = "48757caa90fb2e40c8774e267c660e99f32c2572fabf308d66ff2c4156d3791d"
 dependencies = [
  "bitflags",
  "embedded-hal-nb",
  "embedded-io",
- "safe-mmio",
+ "safe-mmio 0.4.1",
  "thiserror",
  "zerocopy",
 ]
@@ -89,9 +89,9 @@ checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
 
 [[package]]
 name = "bitflags"
-version = "2.13.1"
+version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
+checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "buddy_system_allocator"
@@ -295,6 +295,15 @@ name = "safe-mmio"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce5e4ed477d6ebc07e01ce97b87fe319e6b62d0ab2564594db6a8c4cdc29ffd9"
+dependencies = [
+ "zerocopy",
+]
+
+[[package]]
+name = "safe-mmio"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8417ffe7fb920724b1d5a66161b4bea7e650649df91747ded6851728da4a90cc"
 dependencies = [
  "zerocopy",
 ]
