@@ -347,16 +347,6 @@ impl Stage2Builder {
     }
 }
 
-/// Rounds `address` down to the nearest stage-2 page boundary.
-pub fn align_down_to_page(address: usize) -> usize {
-    address / PAGE_SIZE * PAGE_SIZE
-}
-
-/// Rounds `address` up to the nearest stage-2 page boundary.
-pub fn align_up_to_page(address: usize) -> usize {
-    address.next_multiple_of(PAGE_SIZE)
-}
-
 /// Converts a `usize` address to an IPA.
 pub fn to_ipa(address: usize) -> u64 {
     u64::try_from(address).expect("IPA should fit in u64")
