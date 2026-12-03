@@ -43,11 +43,19 @@ use crate::{
 
 const LOG_LEVEL: LevelFilter = LevelFilter::Info;
 
-const HEAP_SIZE: usize = 40 * PAGE_SIZE;
-static HEAP: SpinMutex<[u8; HEAP_SIZE]> = SpinMutex::new([0; HEAP_SIZE]);
+#[repr(C, align(4096))]
+struct Page([u8; PAGE_SIZE]);
 
-static SHARED_HEAP: SpinMutex<[u8; PlatformImpl::SHARED_HEAP_SIZE]> =
-    SpinMutex::new([0; PlatformImpl::SHARED_HEAP_SIZE]);
+const _: () = assert!(PAGE_SIZE == 4096);
+const _: () = assert!(PlatformImpl::SHARED_HEAP_SIZE.is_multiple_of(PAGE_SIZE));
+
+const HEAP_PAGE_COUNT: usize = 40;
+static HEAP: SpinMutex<[Page; HEAP_PAGE_COUNT]> =
+    SpinMutex::new([const { Page([0; PAGE_SIZE]) }; HEAP_PAGE_COUNT]);
+
+const SHARED_HEAP_PAGE_COUNT: usize = PlatformImpl::SHARED_HEAP_SIZE / PAGE_SIZE;
+static SHARED_HEAP: SpinMutex<[Page; SHARED_HEAP_PAGE_COUNT]> =
+    SpinMutex::new([const { Page([0; PAGE_SIZE]) }; SHARED_HEAP_PAGE_COUNT]);
 
 #[global_allocator]
 static HEAP_ALLOCATOR: LockedHeap<32> = LockedHeap::new();
@@ -106,11 +114,11 @@ fn main(x0: u64, x1: u64, x2: u64, x3: u64) -> ! {
 }
 
 /// Adds the given memory range to the given heap.
-fn add_to_heap<const ORDER: usize>(heap: &mut Heap<ORDER>, range: &'static mut [u8]) {
+fn add_to_heap<const ORDER: usize>(heap: &mut Heap<ORDER>, range: &'static mut [Page]) {
     // SAFETY: The range we pass is valid because it comes from a mutable static reference, which it
     // effectively takes ownership of.
     unsafe {
-        heap.init(range.as_mut_ptr() as usize, range.len());
+        heap.init(range.as_mut_ptr() as usize, size_of_val(range));
     }
 }
 

@@ -31,8 +31,7 @@ use log::warn;
 use crate::platform::{PAYLOAD_ADDRESS, RITM_IMAGE_ADDRESS};
 use crate::stage2::{
     MemoryAccessHandler, MemoryAccessWidth, MemoryReadAccess, MemoryReadResult, MemoryWriteAccess,
-    MemoryWriteResult, Stage2Builder, Stage2ConfigError, align_down_to_page, align_up_to_page,
-    to_ipa,
+    MemoryWriteResult, Stage2Builder, Stage2ConfigError, to_ipa,
 };
 
 pub type PlatformImpl = Qemu;
@@ -288,13 +287,9 @@ impl Platform for Qemu {
         )?;
 
         // Map the shared heap
-        let shared_start = &raw const crate::SHARED_HEAP as usize;
-        let shared_end = shared_start + Self::SHARED_HEAP_SIZE;
-        let shared_start = align_down_to_page(shared_start);
-        let shared_end = align_up_to_page(shared_end);
         builder.allow_range(
-            shared_start as u64,
-            shared_end - shared_start,
+            to_ipa(crate::SHARED_HEAP.as_mut_ptr() as usize),
+            Self::SHARED_HEAP_SIZE,
             STAGE2_MEMORY_ATTRIBUTES,
         )?;
         Ok(())
