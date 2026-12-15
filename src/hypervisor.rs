@@ -468,6 +468,22 @@ fn handle_psci(fn_id: u64, arg0: u64, arg1: u64, arg2: u64) -> Result<u64, arm_p
 
     let psci_fn = arm_psci::Function::try_from(&[fn_id, arg0, arg1, arg2])?;
     match psci_fn {
+        CpuDefaultSuspend { .. }
+        | SystemSuspend { .. }
+        | Features {
+            psci_func_id:
+                arm_psci::PsciFeature::PsciFunction(
+                    arm_psci::FunctionId::CpuDefaultSuspend32
+                    | arm_psci::FunctionId::CpuDefaultSuspend64
+                    | arm_psci::FunctionId::SystemSuspend32
+                    | arm_psci::FunctionId::SystemSuspend64,
+                ),
+        } => {
+            // These suspend calls carry a guest-supplied resume entry point that EL3 would resume
+            // at EL2. Refuse them (and report them unsupported in PSCI_FEATURES) until they are
+            // interposed like CpuSuspend.
+            Ok(u64::from(arm_psci::ErrorCode::NotSupported))
+        }
         Version
         | CpuOff
         | AffinityInfo { .. }
@@ -482,9 +498,7 @@ fn handle_psci(fn_id: u64, arg0: u64, arg1: u64, arg2: u64) -> Result<u64, arm_p
         | MemProtectCheckRange { .. }
         | Features { .. }
         | CpuFreeze
-        | CpuDefaultSuspend { .. }
         | NodeHwState { .. }
-        | SystemSuspend { .. }
         | SetSuspendMode { .. }
         | StatResidency { .. }
         | StatCount { .. } => {
