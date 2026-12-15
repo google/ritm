@@ -84,8 +84,56 @@ fn main(_arg0: u64, _arg1: u64, _arg2: u64, _arg3: u64) -> ! {
         .expect("FAILED: set_suspend_mode(OsInitiated) failed");
     println!("OSI Mode Enabled");
 
+    unsupported_suspend_modes();
     test_standby();
     test_powerdown();
+}
+
+fn unsupported_suspend_modes() {
+    println!("Testing unsupported suspend modes...");
+
+    assert!(
+        psci::psci_features::<Hvc>(psci::PSCI_CPU_SUSPEND_64).is_ok(),
+        "FAILED: expected PSCI_FEATURES(CPU_SUSPEND_64) to succeed"
+    );
+    for fn_id in [
+        psci::PSCI_CPU_DEFAULT_SUSPEND_32,
+        psci::PSCI_CPU_DEFAULT_SUSPEND_64,
+        psci::PSCI_SYSTEM_SUSPEND_32,
+        psci::PSCI_SYSTEM_SUSPEND_64,
+    ] {
+        assert_eq!(
+            psci::psci_features::<Hvc>(fn_id),
+            Err(psci::Error::NotSupported),
+            "FAILED: expected NOT_SUPPORTED from PSCI_FEATURES({fn_id:#x})"
+        );
+    }
+
+    let fake_entry = powerdown_resume as *const () as usize as u64;
+    let fake_context = 0x1234_5678_9abc_def0;
+
+    assert_eq!(
+        psci::cpu_default_suspend::<Hvc>(fake_entry, fake_context),
+        Err(psci::Error::NotSupported),
+        "FAILED: expected NOT_SUPPORTED from cpu_default_suspend"
+    );
+    assert_eq!(
+        psci::cpu_default_suspend_32::<Hvc>(fake_entry as u32, fake_context as u32),
+        Err(psci::Error::NotSupported),
+        "FAILED: expected NOT_SUPPORTED from cpu_default_suspend_32"
+    );
+    assert_eq!(
+        psci::system_suspend::<Hvc>(fake_entry, fake_context),
+        Err(psci::Error::NotSupported),
+        "FAILED: expected NOT_SUPPORTED from system_suspend"
+    );
+    assert_eq!(
+        psci::system_suspend_32::<Hvc>(fake_entry as u32, fake_context as u32),
+        Err(psci::Error::NotSupported),
+        "FAILED: expected NOT_SUPPORTED from system_suspend_32"
+    );
+
+    println!("Unsupported suspend modes passed");
 }
 
 fn test_standby() {
